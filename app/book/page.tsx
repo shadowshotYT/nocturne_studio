@@ -1,5 +1,5 @@
-
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { PageHero } from "@/components/ui/page-hero";
 import { BookingForm } from "@/components/booking/booking-form";
@@ -16,16 +16,7 @@ type Props = {
     }>;
 };
 
-export default async function BookingPage({
-                                              searchParams,
-                                          }: Props) {
-    const params = await searchParams;
-
-    const initialPackage =
-        typeof params.package === "string"
-            ? params.package
-            : "";
-
+export default function BookingPage({ searchParams }: Props) {
     return (
         <>
             <PageHero
@@ -38,10 +29,29 @@ export default async function BookingPage({
             <section className="section-padding industrial-grid">
                 <div className="container-site max-w-5xl">
                     <div className="metal-panel p-6 sm:p-10">
-                        <BookingForm initialPackage={initialPackage} />
+                        <Suspense
+                            fallback={
+                                <div className="py-12 text-center">
+                                    Loading booking form...
+                                </div>
+                            }
+                        >
+                            <BookingContent searchParams={searchParams} />
+                        </Suspense>
                     </div>
                 </div>
             </section>
         </>
     );
+}
+
+async function BookingContent({ searchParams }: Props) {
+    const params = await searchParams;
+
+    const initialPackage =
+        typeof params.package === "string"
+            ? params.package
+            : "";
+
+    return <BookingForm initialPackage={initialPackage} />;
 }
